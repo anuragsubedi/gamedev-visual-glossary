@@ -16,7 +16,7 @@ function field(x, y, w, h, cell, fn) {
       }
     }
   }
-  return [...by].map(([fill, d]) => el('path', { d, fill })).join('');
+  return [...by].map(([fill, d]) => el('path', { d, fill, shapeRendering: 'crispEdges' })).join('');
 }
 const grey = (v) => { const c = Math.round(v / 8) * 8; return '#' + Math.min(255, c).toString(16).padStart(2, '0').repeat(3); };
 const shape = (kind, x, y, r, fill) => (kind === 0 ? circle(x, y, r, { fill }) : kind === 1 ? rect(x - r, y - r, 2 * r, 2 * r, { fill, rx: 2 }) : polygon([[x, y - r], [x + r, y + r], [x - r, y + r]], { fill }));
@@ -161,7 +161,7 @@ export default {
 
   'texture-atlases': () => {
     const sprites = [[30, 62, 0, C.blue], [136, 62, 1, C.amber], [30, 168, 2, C.green], [136, 168, 0, C.violet]];
-    const px = (x0, pad) => range(4, (i) => range(4, (j) => rect(x0 + i * 38, 118 + j * 38, 37, 37, { fill: i < 2 ? C.blue : pad ? C.blue : C.amber, rx: 0, opacity: pad && i >= 2 ? 0.55 : 1 }))).flat().join('');
+    const px = (x0, pad) => range(4, (i) => range(4, (j) => rect(x0 + i * 38, 118 + j * 38, 37, 37, { fill: i < 2 ? C.blue : pad ? C.blue : C.amber, rx: 0, shapeRendering: 'auto', opacity: pad && i >= 2 ? 0.55 : 1 }))).flat().join('');
     return svg({ h: 340, title: 'Many sprites packed into one atlas, and padding that stops colour bleeding' },
       heading(20, 40, 'One texture'), rect(20, 52, 222, 222, { fill: C.panel, stroke: C.dim, strokeWidth: 3 }),
       sprites.map(([x, y, k, col]) => shape(k, x + 50, y + 50, 38, col)),

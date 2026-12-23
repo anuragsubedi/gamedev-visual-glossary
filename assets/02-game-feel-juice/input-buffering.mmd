@@ -1,0 +1,6 @@
+stateDiagram-v2
+  Empty --> Stored: button pressed
+  Stored --> Performed: action allowed
+  Stored --> Empty: timer runs out
+  Stored --> Stored: newer press replaces
+  Performed --> Empty

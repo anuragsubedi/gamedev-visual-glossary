@@ -1,0 +1,7 @@
+flowchart TD
+  A[Reproduce the slow moment] --> B[Capture a profile]
+  B --> C[Pick the biggest cost]
+  C --> D[Change one thing]
+  D --> E{Under budget?}
+  E -->|No| B
+  E -->|Yes| F[Record the numbers]

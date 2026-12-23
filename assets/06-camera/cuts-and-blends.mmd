@@ -1,0 +1,6 @@
+flowchart TD
+  A[New camera requested] --> B{"Same space<br/>and similar<br/>angle?"}
+  B -->|Yes| C["Blend with<br/>ease in-out"]
+  B -->|No| D{"Jarring if<br/>sudden?"}
+  D -->|No| E[Hard cut]
+  D -->|Yes| F["Quick fade,<br/>then cut"]

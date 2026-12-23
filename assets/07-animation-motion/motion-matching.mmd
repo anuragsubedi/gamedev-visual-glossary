@@ -1,0 +1,7 @@
+flowchart TD
+  I[Input and wanted path] --> Q[Build query]
+  C[Current pose and velocity] --> Q
+  Q --> S["Search pose database"]
+  S --> B{Much better match?}
+  B -->|Yes| J[Jump there and blend]
+  B -->|No| K[Keep playing]

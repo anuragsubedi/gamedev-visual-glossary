@@ -1,0 +1,8 @@
+flowchart TD
+  A[Play request] --> B{"Under its<br/>own limit?"}
+  B -->|No| S["Stop, virtualize<br/>or reject"]
+  B -->|Yes| C{"Free real<br/>voice?"}
+  C -->|Yes| P[Play]
+  C -->|No| D{"Outranks<br/>weakest<br/>voice?"}
+  D -->|Yes| V["Take its<br/>place"]
+  D -->|No| Q["Virtual<br/>or skipped"]

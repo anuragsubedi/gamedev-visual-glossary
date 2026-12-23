@@ -1,0 +1,7 @@
+flowchart TD
+  A[Frame over budget] --> B["Lower the resolution a lot"]
+  B --> C{Faster?}
+  C -->|Yes| G["GPU-bound:<br/>pixels, shaders"]
+  C -->|No| D{"CPU time<br/>high?"}
+  D -->|Yes| E["CPU-bound:<br/>logic, draw calls"]
+  D -->|No| F["Check vsync,<br/>vertices, profiler"]

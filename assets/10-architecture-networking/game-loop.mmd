@@ -1,0 +1,6 @@
+flowchart TD
+  I[Read input] --> C{"Enough time for a step?"}
+  C -->|Yes| U[Update one fixed step]
+  U --> C
+  C -->|No| R[Draw, blending states]
+  R --> I

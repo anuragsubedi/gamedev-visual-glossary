@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Keyboard
+  Keyboard --> Gamepad: button
+  Gamepad --> Keyboard: key
+  Keyboard --> Touch: touch
+  Gamepad --> Touch: touch
+  Touch --> Gamepad: button
+  Touch --> Keyboard: key

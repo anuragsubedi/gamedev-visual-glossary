@@ -1,0 +1,8 @@
+flowchart TD
+  S((Start)) ==> H[Hall]
+  H ==> K[Get key]
+  K ==> D[Locked door]
+  D ==> B((Boss exit))
+  H -.-> A[Secret room]
+  K -.-> C[Side challenge]
+  C -.-> R[Reward]

@@ -1,0 +1,10 @@
+stateDiagram-v2
+  [*] --> Normal
+  Normal --> Focused: hover or focus
+  Focused --> Normal: leave
+  Focused --> Pressed: press
+  Pressed --> Busy: release
+  Pressed --> Focused: slide off
+  Busy --> Focused: done
+  Normal --> Disabled: unavailable
+  Disabled --> Normal: available

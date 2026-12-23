@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> OnGround
+  state OnGround {
+    [*] --> Idle
+    Idle --> Run: move
+    Run --> Idle: stop
+  }
+  OnGround --> Air: jump
+  Air --> OnGround: land

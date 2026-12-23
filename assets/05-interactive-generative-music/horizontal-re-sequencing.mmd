@@ -1,0 +1,7 @@
+stateDiagram-v2
+  [*] --> Explore
+  Explore --> Tension: enemy seen
+  Tension --> Explore: lost
+  Tension --> Combat: attacked
+  Combat --> Victory: won
+  Victory --> Explore: ended

@@ -1,0 +1,7 @@
+flowchart TD
+  I[Read input] --> P[Physics steps]
+  P --> B["Blend previous and current"]
+  B --> F[Camera follow and smooth]
+  F --> C[Clamp to bounds]
+  C --> S[Add shake]
+  S --> R[Render]

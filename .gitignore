@@ -2,3 +2,8 @@ node_modules/
 .DS_Store
 *.log
 .tmp/
+_site/
+.jekyll-cache/
+vendor/
+.bundle/
+Gemfile.lock

@@ -1,25 +1,41 @@
 // Validates the whole glossary. Usage: node scripts/check.mjs [topic-prefix ...]
-// With prefixes, only those topics are checked (index and site freshness are skipped).
+// With prefixes, only those topics are checked (the index and PDF are skipped).
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { ROOT, join, read, slug, topics, topicFiles, stripFences } from './lib/repo.mjs';
-import { sourceHash } from './lib/hash.mjs';
+import { ROOT, IMG, SPEC_PARTS, join, read, slug, topics, topicFiles, stripFences, contentsOf, indexLine, marked } from './lib/repo.mjs';
+import { MAX_WIDTH } from './lib/mermaid.mjs';
 const only = process.argv.slice(2);
 const errs = [], warn = [];
 const all = topics();
-const anchors = new Map(all.map((t) => [`topics/${t.file}`, new Set([slug(t.title), ...t.entries.map((e) => e.id), 'references'])]));
-for (const f of ['INDEX.md', 'README.md', 'SKILL.md']) if (existsSync(join(ROOT, f))) anchors.set(f, new Set([...stripFences(read(f)).matchAll(/^#+ (.+)$/gm)].map((m) => slug(m[1]))));
-const exists = new Set(topicFiles());
+const docs = ['INDEX.md', 'README.md', 'SKILL.md', 'assets/CREDITS.md'];
+const headings = (md) => [...stripFences(md).matchAll(/^#+ (.+)$/gm)].map((m) => m[1]);
+const anchors = new Map([...docs, ...topicFiles().map((f) => `topics/${f}`)].map((f) => [f, new Set(headings(read(f)).map(slug))]));
 
 function links(from, md) {
-  const base = dirname(from);
-  for (const [, bang, , href] of stripFences(md).matchAll(/(!?)\[((?:[^\]\\]|\\.)*)\]\(([^)\s]+)\)/g)) {
-    if (/^https?:/.test(href)) { if (bang) errs.push(`${from}: external image ${href}`); continue; }
-    if (href.startsWith('mailto:')) continue;
+  const base = dirname(from), text = stripFences(md), plain = text.replace(/`[^`\n]*`/g, '');
+  for (const [, bang, , href] of text.matchAll(/(!?)\[((?:[^\]\\]|\\.)*)\]\(([^)\s]+)\)/g)) {
+    if (bang) errs.push(`${from}: use <img src="..." width="${MAX_WIDTH}" alt="..."> instead of ![](${href}), so the picture keeps its size on GitHub`);
+    if (/^(https?|mailto):/.test(href)) continue;
     const [p, hash] = href.split('#');
     const target = p ? join(base, p) : from;
     if (!existsSync(join(ROOT, target))) { errs.push(`${from}: missing file ${href}`); continue; }
     if (hash && anchors.has(target) && !anchors.get(target).has(hash)) errs.push(`${from}: missing anchor ${href}`);
+  }
+  for (const [tag] of plain.matchAll(/<img [^>]*>/g)) {
+    const m = tag.match(IMG);
+    if (!m) { errs.push(`${from}: write pictures as <img src="..." width="..." alt="...">, found ${tag.slice(0, 80)}`); continue; }
+    if (/^https?:/.test(m[1])) errs.push(`${from}: external image ${m[1]}`);
+    else if (!existsSync(join(ROOT, base, m[1]))) errs.push(`${from}: missing image ${m[1]}`);
+    if (+m[2] < 1 || +m[2] > MAX_WIDTH) errs.push(`${from}: ${m[1]} is ${m[2]} px wide (max ${MAX_WIDTH})`);
+  }
+  // Markdown inside <details> only renders with a blank line on both sides of it.
+  const open = plain.match(/^<details(?: open)?>\n<summary>.+<\/summary>\n\n/gm)?.length ?? 0;
+  if (open !== (plain.match(/<details/g)?.length ?? 0) || open !== (plain.match(/\n\n<\/details>$/gm)?.length ?? 0)) errs.push(`${from}: a <details> block is not closed, or lacks a blank line after <summary> or before </details>`);
+  const seen = new Set();
+  for (const h of headings(md)) {
+    // GitHub Pages drops leading digits and symbols from heading links; GitHub does not. A leading letter works on both.
+    if (!/^\p{L}/u.test(h)) errs.push(`${from}: heading "${h}" must start with a letter`);
+    if (seen.has(slug(h))) errs.push(`${from}: duplicate heading "${h}"`); seen.add(slug(h));
   }
 }
 
@@ -27,33 +43,34 @@ for (const t of all) {
   if (only.length && !only.some((o) => t.file.startsWith(o))) continue;
   const at = (e) => `${t.file} > ${e.name}`;
   if (!t.title || !t.intro) errs.push(`${t.file}: needs a title and an intro paragraph`);
-  const ids = new Set(), used = new Set(), cited = new Set();
+  if (marked(t.md, 'contents') !== contentsOf(t)) errs.push(`${t.file}: Contents list is missing or out of date; run npm run index`);
+  for (const g of t.groups) {
+    if (!g.entries.length || g.lead) errs.push(`${t.file} > ${g.name}: a ## group holds only ### entries`);
+    if (!g.closed) errs.push(`${t.file} > ${g.name}: must end with [Back to contents](#contents)`);
+  }
+  const used = new Set(), cited = new Set();
   for (const e of t.entries) {
-    if (ids.has(e.id)) errs.push(`${at(e)}: duplicate heading`); ids.add(e.id);
-    if (!e.body.startsWith('> ') || !e.summary) errs.push(`${at(e)}: must open with a one-line "> summary"`);
+    if (!e.ok) { errs.push(`${at(e)}: does not follow the entry shape: "> summary", Explanation with one picture, optional Real example, Agent Spec (see README)`); continue; }
     if (e.summary.length > 125) errs.push(`${at(e)}: summary is ${e.summary.length} chars (max 125)`);
-    const pics = [...e.body.matchAll(/^!\[(.*)\]\((\S+)\)$/gm)], isEx = (m) => m[2].includes('/examples/');
-    const imgs = pics.filter((m) => !isEx(m)), mer = [...e.body.matchAll(/^```mermaid$/gm)];
-    if (imgs.length + mer.length !== 1) errs.push(`${at(e)}: needs exactly one visual, found ${imgs.length + mer.length}`);
-    // Optional second picture: a real example, which must carry a caption with its source and licence.
-    if (pics.filter(isEx).length > 1) errs.push(`${at(e)}: at most one real example`);
-    for (const m of pics.filter(isEx)) {
-      if (!/^\n\n\*Real example: .+ Image: \[.+\]\(https:\S+\), .+\*$/m.test(e.body.slice(m.index + m[0].length).split(/\n(?=\n\*\*)/)[0])) errs.push(`${at(e)}: real example needs a "*Real example: ... Image: [source](url), licence.*" line`);
-      if (!read('assets/CREDITS.md').includes(m[2].replace('../assets/', ''))) errs.push(`${at(e)}: add ${m[2]} to assets/CREDITS.md`);
+    if (/^#|^\*\*|<img/m.test(e.text)) errs.push(`${at(e)}: explanation must be plain paragraphs and one picture`);
+    if (e.image.src.includes('/examples/')) errs.push(`${at(e)}: the first picture must be a diagram`);
+    if (e.example) {
+      if (!e.example.src.includes('/examples/')) errs.push(`${at(e)}: real examples belong in examples/`);
+      if (!/ Image: \[.+\]\(https:\S+\), .+\.$/.test(e.example.caption)) errs.push(`${at(e)}: caption must end with "Image: [source](url), licence."`);
+      if (!read('assets/CREDITS.md').includes(e.example.src.replace('../assets/', ''))) errs.push(`${at(e)}: add ${e.example.src} to assets/CREDITS.md`);
     }
-    for (const [, alt, src] of pics) {
+    for (const { alt, src } of [e.image, e.example].filter(Boolean)) {
       if (alt.length < 30) errs.push(`${at(e)}: alt text too short to replace the picture`);
       if (!src.startsWith(`../assets/${t.key}/`)) errs.push(`${at(e)}: image must live in assets/${t.key}/`);
       used.add(src.replace(`../assets/${t.key}/`, ''));
     }
-    const spec = e.body.match(/^\*\*Agent Spec:\*\* (.+)$/m);
-    if (!spec) errs.push(`${at(e)}: missing "**Agent Spec:** " line`);
-    else if (!e.body.endsWith(spec[0])) errs.push(`${at(e)}: Agent Spec must be the last line`);
-    const prose = e.body.split('\n').filter((l) => l && !/^(>|!\[|\*\*Agent|\*Real example)/.test(l)).join(' ').replace(/```mermaid.*?```/s, '').trim();
-    const words = prose.split(/\s+/).length;
+    const order = e.spec.map((p) => SPEC_PARTS.indexOf(p.label));
+    if (order.some((n, i) => n < 0 || n <= (order[i - 1] ?? -1))) errs.push(`${at(e)}: Agent Spec parts must be ${SPEC_PARTS.join(', ')}, in that order (found ${e.spec.map((p) => p.label).join(', ')})`);
+    if (!e.spec.some((p) => p.label === SPEC_PARTS[0] || p.label === SPEC_PARTS[1])) errs.push(`${at(e)}: Agent Spec needs values or rules`);
+    const words = e.text.split(/\s+/).length, specWords = e.spec.flatMap((p) => p.items).join(' ').split(/\s+/).length;
     if (words < 25 || words > 110) warn.push(`${at(e)}: explanation is ${words} words (aim 35-90)`);
-    if (spec && spec[1].split(/\s+/).length > 105) warn.push(`${at(e)}: Agent Spec is ${spec[1].split(/\s+/).length} words (aim under 90)`);
-    for (const m of stripFences(e.body).matchAll(/\[(\d+)\](?!\()/g)) cited.add(+m[1]);
+    if (specWords > 105) warn.push(`${at(e)}: Agent Spec is ${specWords} words (aim under 90)`);
+    for (const m of e.body.matchAll(/\[(\d+)\](?!\()/g)) cited.add(+m[1]);
   }
   const have = t.references.map((r) => r.n);
   have.forEach((n, i) => { if (n !== i + 1) errs.push(`${t.file}: references must be numbered 1..n in order`); });
@@ -61,15 +78,16 @@ for (const t of all) {
   for (const n of have) if (!cited.has(n)) errs.push(`${t.file}: reference ${n} is never cited`);
   const dir = join(ROOT, 'assets', t.key);
   const files = existsSync(dir) ? readdirSync(dir, { recursive: true }).map((f) => f.replaceAll('\\', '/')).filter((f) => /\.\w+$/.test(f)) : [];
-  for (const f of files) if (!used.has(f)) errs.push(`assets/${t.key}/${f}: not used by any entry`);
+  for (const f of files) {
+    if (f.endsWith('.mmd')) { if (!files.includes(f.replace(/mmd$/, 'svg'))) errs.push(`assets/${t.key}/${f}: not drawn yet; run npm run diagrams`); } else if (!used.has(f)) errs.push(`assets/${t.key}/${f}: not used by any entry`);
+  }
   links(`topics/${t.file}`, t.md);
 }
 
 if (!only.length) {
   const idx = read('INDEX.md');
-  for (const t of all) for (const e of t.entries) if (!idx.includes(`(topics/${t.file}#${e.id})`)) errs.push(`INDEX.md: missing ${t.file}#${e.id}; run npm run index`);
-  for (const f of ['INDEX.md', 'README.md', 'SKILL.md', 'assets/CREDITS.md']) links(f, read(f));
-  if (!existsSync(join(ROOT, 'docs/.source-hash')) || read('docs/.source-hash').trim() !== sourceHash()) errs.push('docs/ is out of date; run npm run site');
+  for (const t of all) for (const e of t.entries) if (!idx.includes(`${indexLine(t, e)}\n`)) errs.push(`INDEX.md: ${t.file}#${e.id} is missing or out of date; run npm run index`);
+  for (const f of docs) links(f, read(f));
   if (!existsSync(join(ROOT, 'glossary.pdf')) || statSync(join(ROOT, 'glossary.pdf')).size < 1e5) errs.push('glossary.pdf is missing; run npm run pdf');
 }
 warn.forEach((w) => console.log('warn  ' + w));

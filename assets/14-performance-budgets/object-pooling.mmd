@@ -1,0 +1,5 @@
+stateDiagram-v2
+  [*] --> Free: preallocate
+  Free --> Active: acquire and reset
+  Active --> Free: release
+  Active --> Active: pool empty, recycle oldest

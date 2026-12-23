@@ -1,0 +1,6 @@
+flowchart TD
+  A[Mesh or sprite vertices] --> B["Vertex shader: place them"]
+  B --> C["Rasteriser: triangles to fragments"]
+  C --> D["Fragment shader: colour them"]
+  D --> E[Depth test and blending]
+  E --> F[Frame on screen]

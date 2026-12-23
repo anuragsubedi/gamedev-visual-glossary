@@ -10,11 +10,11 @@
   "scripts": {
     "diagrams": "node scripts/build-diagrams.mjs",
     "index": "node scripts/build-index.mjs",
-    "site": "node scripts/build-site.mjs",
+    "serve": "bundle exec jekyll serve",
     "pdf": "node export-pdf.mjs",
     "lint:svg": "node scripts/lint-svg.mjs",
     "check": "node scripts/check.mjs",
-    "build": "npm run diagrams && npm run index && npm run site && npm run pdf && npm run check"
+    "build": "npm run diagrams && npm run index && npm run pdf && npm run check"
   },
   "dependencies": {
     "marked": "18.4.4",

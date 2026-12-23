@@ -1,0 +1,8 @@
+stateDiagram-v2
+  [*] --> Patrol
+  Patrol --> Chase: sees player
+  Chase --> Attack: in range
+  Attack --> Chase: out of range
+  Chase --> Search: lost sight
+  Search --> Chase: sees player
+  Search --> Patrol: timer ends

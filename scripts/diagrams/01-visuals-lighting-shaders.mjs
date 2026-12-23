@@ -22,7 +22,7 @@ function field(x, y, w, h, cell, fn) {
       }
     }
   }
-  return [...by].map(([fill, d]) => el('path', { d, fill })).join('');
+  return [...by].map(([fill, d]) => el('path', { d, fill, shapeRendering: 'crispEdges' })).join('');
 }
 const norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((c) => c / l); };
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -408,10 +408,10 @@ export default {
     const sprite = ['X.X.X.X.', 'XXXXXXXX', 'X......X', 'X.X..X.X', 'X......X', 'X.XXXX.X', 'X......X', 'XXXXXXXX'];
     const up = (x0, scale) => {
       const n = Math.floor(8 * scale + 1e-6), cell = 13;
-      const out = [rect(x0, 80, n * cell, n * cell, { fill: C.panel, rx: 0 })];
+      const out = [rect(x0, 80, n * cell, n * cell, { fill: C.panel, rx: 0, shapeRendering: 'auto' })];
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
         const sx = Math.floor((i + 0.5) / scale), sy = Math.floor((j + 0.5) / scale);
-        if (sprite[sy][sx] === 'X') out.push(rect(x0 + i * cell, 80 + j * cell, cell - 1, cell - 1, { fill: C.blue, rx: 0 }));
+        if (sprite[sy][sx] === 'X') out.push(rect(x0 + i * cell, 80 + j * cell, cell - 1, cell - 1, { fill: C.blue, rx: 0, shapeRendering: 'auto' }));
       }
       return out;
     };
@@ -478,7 +478,7 @@ export default {
       let c = 0;
       for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) if (inside(i + (a + 0.5) / n, j + (b + 0.5) / n)) c++;
       const t = c / (n * n), v = enc(lerp(dec(32), dec(240), t));
-      return rect(x0 + i * cell, 60 + j * cell, cell - 1, cell - 1, { fill: hex(v, v, v), rx: 0 });
+      return rect(x0 + i * cell, 60 + j * cell, cell - 1, cell - 1, { fill: hex(v, v, v), rx: 0, shapeRendering: 'auto' });
     }));
     const edge = (x0) => line(x0, 60 + 1.3 * cell, x0 + 10 * cell, 60 + 5.8 * cell, { stroke: C.coral, strokeWidth: 3 });
     return svg({ h: 370, title: 'A slanted edge sampled once per pixel and sampled sixteen times per pixel' },

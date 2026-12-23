@@ -1,0 +1,16 @@
+title: Game Development & Design Glossary
+description: Illustrated game development and design concepts, explained for beginners and specified for AI coding agents.
+lang: en
+
+# Read the files with GitHub's own Markdown rules, so the website and the GitHub preview agree.
+markdown: CommonMarkGhPages
+commonmark:
+  options: [UNSAFE, VALIDATE_UTF8]   # UNSAFE allows <details> and <img>
+  extensions: [table, strikethrough, autolink]
+
+exclude: [scripts, node_modules, vendor, package.json, package-lock.json, export-pdf.mjs, Gemfile, Gemfile.lock, "assets/**/*.mmd"]
+
+# README.md becomes the home page. INDEX.md needs another address: Pages treats any "index.html" as the home page.
+defaults:
+  - scope: {path: INDEX.md}
+    values: {permalink: /contents.html}

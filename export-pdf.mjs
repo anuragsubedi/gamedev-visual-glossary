@@ -18,7 +18,7 @@ const out = resolve(process.argv[2] ?? join(here, 'glossary.pdf'));
 const tmp = mkdtempSync(join(tmpdir(), 'glossary-'));
 const browser = await launch();
 try {
-  const { html, stats } = await buildPdfHtml(browser);
+  const { html, stats } = buildPdfHtml();
   const file = join(tmp, 'glossary.html');
   writeFileSync(file, html);
   const page = await browser.newPage();
@@ -33,7 +33,7 @@ try {
   await page.pdf({ path: out, format: 'A4', printBackground: true, outline: true, tagged: true, displayHeaderFooter: true, timeout: 300000,
     headerTemplate: '<span></span>', footerTemplate: foot('<span>Game Development &amp; Design Glossary</span><span class="pageNumber"></span>'),
     margin: { top: '14mm', bottom: '16mm', left: '14mm', right: '14mm' } });
-  console.log(`${out}: ${stats.topics} topics, ${stats.entries} entries, ${stats.images} images, ${stats.flows} Mermaid diagrams, ${(statSync(out).size / 1048576).toFixed(1)} MB`);
+  console.log(`${out}: ${stats.topics} topics, ${stats.entries} entries, ${stats.images} pictures (${stats.flows} flowcharts), ${(statSync(out).size / 1048576).toFixed(1)} MB`);
 } catch (e) {
   console.error(`PDF export failed: ${e.message}`);
   process.exitCode = 1;

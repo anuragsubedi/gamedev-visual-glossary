@@ -1,0 +1,7 @@
+flowchart TD
+  K[Keys] --> C[Command]
+  A[AI] --> C
+  N[Network] --> C
+  C --> E["Execute<br/>on actor"]
+  E --> H[History]
+  H -->|undo| E

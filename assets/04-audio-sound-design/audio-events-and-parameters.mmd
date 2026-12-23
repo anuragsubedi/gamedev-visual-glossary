@@ -1,0 +1,8 @@
+flowchart TD
+  G["Game: footstep, surface=wood, speed=4"] --> E[Audio event]
+  E --> P{Surface?}
+  P -->|wood| W[Wood takes]
+  P -->|stone| S[Stone takes]
+  W --> M[Speed sets volume]
+  S --> M
+  M --> B[SFX bus]

@@ -1,0 +1,6 @@
+flowchart TD
+  A{Does it move?} -->|No| S["Static:<br/>walls, floors"]
+  A -->|Yes| B{"Who decides<br/>how?"}
+  B -->|Physics| D["Dynamic:<br/>crates, debris"]
+  B -->|Your code| K["Kinematic:<br/>players, lifts"]
+  A -->|Only detects| T["Trigger:<br/>pickups, zones"]

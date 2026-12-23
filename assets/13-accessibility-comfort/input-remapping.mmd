@@ -1,0 +1,8 @@
+flowchart TD
+  A[Choose an action] --> B[Wait for new input]
+  B --> C{Input already used?}
+  C -->|No| D[Save binding]
+  C -->|Yes| E[Show conflict]
+  E -->|Swap| D
+  E -->|Cancel| F[Keep old binding]
+  D --> G[Update all prompts]

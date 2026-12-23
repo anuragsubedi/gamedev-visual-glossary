@@ -1,0 +1,6 @@
+flowchart TD
+  R{"Selector:<br/>first that<br/>works"} --> A["Sequence:<br/>all must pass"]
+  R --> P[Patrol]
+  A --> S{"Sees<br/>player?"}
+  A --> M["Move into<br/>range"]
+  A --> F[Fire]

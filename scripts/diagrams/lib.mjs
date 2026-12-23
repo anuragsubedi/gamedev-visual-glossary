@@ -32,7 +32,8 @@ export function text(x, y, s, { size = 22, fill = C.text, anchor = 'start', weig
 }
 /** Panel heading, 24px bold. */
 export const heading = (x, y, s, o = {}) => text(x, y, s, { size: 24, weight: 700, ...o });
-export const rect = (x, y, w, h, o = {}) => el('rect', { x, y, width: w, height: h, rx: 6, fill: C.panel, ...o });
+// Square cells often touch: crisp edges stop hairline gaps between them when the picture is shown small.
+export const rect = (x, y, w, h, o = {}) => el('rect', { x, y, width: w, height: h, rx: 6, fill: C.panel, shapeRendering: o.rx === 0 && !o.stroke ? 'crispEdges' : undefined, ...o });
 export const circle = (cx, cy, r, o = {}) => el('circle', { cx, cy, r, fill: C.blue, ...o });
 export const line = (x1, y1, x2, y2, o = {}) => el('line', { x1, y1, x2, y2, stroke: C.line, strokeWidth: 3, strokeLinecap: 'round', ...o });
 export const path = (d, o = {}) => el('path', { d, fill: 'none', stroke: C.blue, strokeWidth: 4, strokeLinecap: 'round', strokeLinejoin: 'round', ...o });

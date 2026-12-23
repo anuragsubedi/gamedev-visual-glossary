@@ -1,0 +1,7 @@
+flowchart TD
+  S[Collect state] --> Z[Serialise with version]
+  Z --> T[Write temp file]
+  T --> M[Replace old save]
+  M --> L[Load and check version]
+  L --> U[Upgrade old data]
+  U --> B[Rebuild objects]

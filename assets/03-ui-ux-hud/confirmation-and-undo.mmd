@@ -1,0 +1,8 @@
+flowchart TD
+  A["Player picks<br/>an action"] --> B{"Can it be<br/>undone?"}
+  B -->|Yes| C["Do it,<br/>offer Undo"]
+  B -->|No| D{"Serious<br/>loss?"}
+  D -->|No| E[Just do it]
+  D -->|Yes| F["Ask: name<br/>the outcome"]
+  F -->|Confirm| G[Do it]
+  F -->|Cancel| H["Change<br/>nothing"]

@@ -5,8 +5,8 @@ description: Engine-agnostic reference of game development and design concepts w
 
 # Game Development & Design Glossary
 
-1. Search [INDEX.md](INDEX.md) for words from the task, for example `grep -iE 'jump|ledge|floaty' INDEX.md`. Each match names one entry and its file. Read its "Find by symptom" table if nothing matches.
-2. Open only the matching `##` section in `topics/`. INDEX.md has a one-line command for that.
-3. Implement from the **Agent Spec** line, exposing its numbers as tunable settings.
+1. Search [INDEX.md](INDEX.md) for words from the task, for example `grep -iE 'jump|ledge|floaty' INDEX.md`. Each match names one entry and its file. Read its "Find by symptom" list if nothing matches.
+2. Open only the matching `###` section in `topics/`. INDEX.md has a one-line command for that.
+3. Implement from its **Agent Spec**, exposing its numbers as tunable settings.
 
-Never load `assets/`, `docs/` or `glossary.pdf`; the text already contains everything the pictures show.
+Never load `assets/` or `glossary.pdf`; the text and alt text already contain everything the pictures show.

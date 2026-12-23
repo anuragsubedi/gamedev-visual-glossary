@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> Title
+  Title --> Playing: Start
+  Title --> Settings: Settings
+  Settings --> Title: Back
+  Playing --> Paused: Pause
+  Paused --> Playing: Resume
+  Paused --> PauseSettings: Settings
+  PauseSettings --> Paused: Back

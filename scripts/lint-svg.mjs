@@ -1,6 +1,6 @@
 // Finds clipped or overlapping labels by measuring real text boxes in Chrome.
 // Usage: node scripts/lint-svg.mjs [topic-prefix ...] [--sheet out-dir]  (--sheet also writes PNG contact sheets)
-import { readdirSync, readFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, mkdirSync } from 'node:fs';
 import { launch } from './lib/chrome.mjs';
 import { ROOT, join } from './lib/repo.mjs';
 const args = process.argv.slice(2);
@@ -12,7 +12,7 @@ await page.setViewport({ width: 1340, height: 900 });
 let bad = 0, total = 0;
 for (const topic of readdirSync(join(ROOT, 'assets')).filter((d) => /^\d\d-/.test(d)).sort()) {
   if (args.length && !args.some((a) => topic.startsWith(a))) continue;
-  const files = readdirSync(join(ROOT, 'assets', topic)).filter((f) => f.endsWith('.svg'));
+  const files = readdirSync(join(ROOT, 'assets', topic)).filter((f) => f.endsWith('.svg') && !existsSync(join(ROOT, 'assets', topic, f.replace(/svg$/, 'mmd')))) // Mermaid lays out its own labels;
   const per = 8;
   for (let i = 0; i < files.length; i += per) {
     const part = files.slice(i, i + per);

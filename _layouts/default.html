@@ -1,0 +1,30 @@
+<!doctype html>
+{%- assign topics = site.pages | where_exp: "p", "p.path contains 'topics/'" | sort: "path" -%}
+{%- assign repo = site.github.repository_url | default: "https://github.com/anuragsubedi/gamedev-visual-glossary" %}
+{%- if page.path == "README.md" %}{% assign heading = site.title %}{% assign desc = site.description %}{% else %}{% assign heading = page.title | default: page.name | append: " | " | append: site.title %}{% assign desc = page.description | default: site.description %}{% endif %}
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ heading | escape_once }}</title><meta name="description" content="{{ desc | escape_once }}">
+<meta property="og:title" content="{{ heading | escape_once }}"><meta property="og:description" content="{{ desc | escape_once }}"><meta property="og:type" content="website"><meta property="og:image" content="{{ '/web/og.png' | absolute_url }}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ '/web/icon.svg' | relative_url }}"><link rel="preload" href="{{ '/web/fonts/atkinson.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{{ '/web/style.css' | relative_url }}">
+</head>
+<body data-index="{{ '/contents.html' | relative_url }}"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><button class="menu" type="button" aria-expanded="false" aria-controls="side">Menu</button><a class="brand" href="{{ '/' | relative_url }}"><span class="long">{{ site.title | escape_once }}</span><span class="short">Glossary</span></a>
+<div class="search" role="search"><label class="sr" for="q">Search the glossary</label><input id="q" type="text" inputmode="search" placeholder="Search, e.g. floaty" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="hits" aria-autocomplete="list"><ul class="hits" id="hits" role="listbox" aria-label="Search results" hidden></ul><span class="sr" id="hit-count" aria-live="polite"></span></div></header>
+<div class="shell">
+<nav class="side" id="side" aria-label="Topics"><ul>
+<li><a href="{{ '/' | relative_url }}"{% if page.path == "README.md" %} aria-current="page"{% endif %}>Home</a></li>
+<li><a href="{{ '/contents.html' | relative_url }}"{% if page.path == "INDEX.md" %} aria-current="page"{% endif %}>Master Index</a></li>
+{%- for t in topics %}
+<li><a href="{{ t.url | relative_url }}"{% if t.path == page.path %} aria-current="page"{% endif %}>{{ t.title | escape_once }}</a></li>
+{%- endfor %}
+</ul></nav>
+<main id="main"><article>
+{{ content }}
+</article>
+<footer><a href="{{ repo }}/blob/main/{{ page.path }}">View this page on GitHub</a>, as plain Markdown. Real pictures come from the Godot documentation; see the <a href="{{ '/assets/CREDITS.html' | relative_url }}">image credits</a>. The whole glossary is also a <a href="{{ '/glossary.pdf' | relative_url }}">PDF</a>.</footer></main>
+</div>
+<script src="{{ '/web/app.js' | relative_url }}"></script>
+</body>
+</html>

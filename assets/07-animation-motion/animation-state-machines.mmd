@@ -1,0 +1,7 @@
+stateDiagram-v2
+  Idle --> Run: speed > 0
+  Run --> Idle: speed = 0
+  Idle --> Jump: jump
+  Run --> Jump: jump
+  Jump --> Fall: moving down
+  Fall --> Idle: landed
